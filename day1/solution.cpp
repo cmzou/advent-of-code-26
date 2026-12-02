@@ -6,8 +6,6 @@
 
 using namespace std;
 
-string input_fname = "./data/final.txt";
-
 void print_array(int *arr) {
     int arr_size = 3;
     std::cout << "[";
@@ -17,18 +15,16 @@ void print_array(int *arr) {
     std::cout << "]" << std::endl;
 }
 
-int main() {
-    // Open the text file for reading
-    std::ifstream f(input_fname);
+map<string, int> count_occurences_file(string fname) {
+    map<string, int> counts;
 
-    // Check if the file was opened successfully
+    std::ifstream f(fname);
     if (!f.is_open()) {
         std::cerr << "Error opening the file!";
-        return 1;
+        // TODO learn exceptions
     }
 
     std::string s;
-    map<string, int> counts;
 
     // Read each line from the file
     while (std::getline(f, s))
@@ -41,23 +37,24 @@ int main() {
     // Close the file
     f.close();
 
-    // print counts
-    for(pair c : counts) {
-        std::cout << "ID: " << c.first << " Count: " << c.second << std::endl;
-    }
+    return counts;
+}
+void populate_top_n(map<string, int> &counts, int* common_ids, int n, bool ascending) {
+    int common_counts[n] = { };
 
-    // find 3 most common IDs
-    int arr_size = 3;
-    int common_ids[arr_size] = { 0, 0, 0 };
-    int common_counts[arr_size] = { 0, 0, 0 };
     for(auto it = counts.begin(); it != counts.end(); it++) {
 
         int int_id = stoi(it->first);
         int id_count = it->second;
-        for(int i = 0; i < arr_size; i++) {
-            // if(id_count > common_counts[i]) { // most common
-            if((id_count < common_counts[i]) || (common_counts[i] == 0)) { // least common
-                for(int j = arr_size - 1; j > i; j--) {
+        for(int i = 0; i < n; i++) {
+            bool cond;
+            if(ascending) {
+                cond = (id_count < common_counts[i]) || (common_counts[i] == 0); // least common
+            } else {
+                cond = id_count > common_counts[i]; // most common
+            }
+            if(cond) {
+                for(int j = n - 1; j > i; j--) {
                     common_ids[j] = common_ids[j-1];
                     common_counts[j] = common_counts[j-1];
                 }
@@ -68,14 +65,36 @@ int main() {
         }
     }
 
-    int ans = 1;
+}
 
-    for(auto id : common_ids) {
-        std::cout << "most common IDs: " << id << std::endl;
+int main() {
+    string input_fname = "./data/final.txt";
+    int n = 3;
+
+    auto counts = count_occurences_file(input_fname);
+
+    int most_common_ids[n] = { };
+    populate_top_n(counts, most_common_ids, n, true);
+
+    int ans = 1;
+    for(auto id : most_common_ids) {
+        std::cout << "Most common IDs: " << id << std::endl;
         ans = ans * id;
     }
+    std::cout << "Most common IDs product: " << ans << std::endl;
 
-    std::cout << "Final answer: " << ans << std::endl;
+    std::cout << "\n";
+
+    int least_common_ids[n] = { };
+    populate_top_n(counts, least_common_ids, n, false);
+
+    ans = 1;
+    for(auto id : least_common_ids) {
+        std::cout << "Least common IDs: " << id << std::endl;
+        ans = ans * id;
+    }
+    std::cout << "Least common IDs product: " << ans << std::endl;
+
 
     return 0;
 }
