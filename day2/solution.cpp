@@ -96,9 +96,6 @@ int get_longest_program_distance(string &program, string &waypoints, vector<vect
                 largest_possible_pos = it->first;
             }
         }
-
-        // std::cout << "Starting pos: " << current_pos << std::endl;
-        // std::cout << "Moving to pos: " << largest_possible_pos << " with dist: " << largest_possible_dist << std::endl;
         
         longest_program_distance = longest_program_distance + largest_possible_dist;
         current_pos = largest_possible_pos;
