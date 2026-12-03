@@ -55,26 +55,6 @@ map<int, int> count_occurrences(string &program, string &waypoints) {
     return program_waypoints_ct;
 }
 
-void print_map(map<int, int> &m) {
-    for(auto it = m.begin(); it != m.end(); it++) {
-        std::cout << "Key: " << it->first << " Value: " << it->second << std::endl;
-    }
-    std::cout << std::endl;
-}
-
-int find_index_of_max(vector<int> v) {
-    int max_e = 0;
-    int max_i = -1;
-    for(int i = 0; i < v.size(); i++) {
-        if(v[i] > max_e) {
-            max_e = v[i];
-            max_i = i;
-        }
-    }
-
-    return max_i;
-}
-
 int get_longest_program_distance(string &program, string &waypoints, vector<vector<int>> &waypoints_dists) {
     int longest_program_distance = 0;
 
