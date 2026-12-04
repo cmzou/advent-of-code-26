@@ -4,6 +4,7 @@
 #include <fstream>
 #include <vector>
 #include <algorithm>
+#include <cmath>
 
 #include "util.h"
 
@@ -32,20 +33,31 @@ vector<pair<int, int>> parse_forest(string &fname) {
     return forest;
 }
 
-int find_squares(vector<pair<int, int>> &forest) {
+int find_squares(vector<pair<int, int>> &forest, bool rotated=false) {
     int num_squares = 0;
     for(int i = 0; i < forest.size() - 1; i++) {
         pair<int, int> ltree = forest[i];
 
-        // Iterate through all trees in the same row
+        // Iterate through trees
         for(int rtree_index = i + 1; rtree_index < forest.size(); rtree_index++) {
             pair<int, int> rtree = forest[rtree_index];
 
-            if(ltree.first == rtree.first) {
-                int edge_len = rtree.second - ltree.second;
+            bool cond;
+            if(rotated) {
+                cond = true;
+            } else {
+                cond = ltree.first == rtree.first; // only trees in the same row
+            }
+            if(cond) {
+                int x_dist = rtree.first - ltree.first;
+                int y_dist = rtree.second - ltree.second;
 
-                auto btree = make_pair(ltree.first + edge_len, ltree.second);
-                auto brtree = make_pair(ltree.first + edge_len, rtree.second);
+                auto btree = make_pair(ltree.first + y_dist, ltree.second - x_dist);
+                auto brtree = make_pair(rtree.first + y_dist, rtree.second - x_dist);
+
+                if(btree.first <= ltree.first) {
+                    continue;
+                }
 
                 if(find(forest.begin(), forest.end(), btree) != forest.end()) {
                     if(find(forest.begin(), forest.end(), brtree) != forest.end()) {
@@ -70,8 +82,7 @@ int main() {
     string input_fname = "./data/final.txt";
 
     auto forest = parse_forest(input_fname);
-
-    int num_squares = find_squares(forest);
+    int num_squares = find_squares(forest, true);
 
     std::cout << "Squares: " << num_squares << std::endl;
     
