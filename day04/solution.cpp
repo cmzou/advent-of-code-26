@@ -56,8 +56,8 @@ int calc_min_instructions(string &line, string &waypoints) {
     min_instructions = n_distinct_colors;
     while(min_instructions < line.size()) {
         vector<string> divided_instructions = divide_instructions(line, min_instructions);
-        std::cout << "divided_instructions: ";
-        print_1d_vector(divided_instructions);
+        // std::cout << "divided_instructions: ";
+        // print_1d_vector(divided_instructions);
 
         bool cont = false;
         for(int i = 0; i < divided_instructions.size() - 1; i++) {
@@ -87,19 +87,22 @@ int main() {
 
     std::ifstream f(input_fname);
 
+    string full_line = "";
     string line;
 
     int total_instructions = 0;
     while(std::getline(f, line)) {
-        int min_instructions = calc_min_instructions(line, waypoints);
-        total_instructions += min_instructions;
-        std::cout << "Line: " << line << std::endl;
-        std::cout << "Min instructions: " << min_instructions << std::endl;
-        std::cout << std::endl;
+        // int min_instructions = calc_min_instructions(line, waypoints);
+        // total_instructions += min_instructions;
+        full_line += line;
+        // std::cout << "Line: " << line << std::endl;
+        // std::cout << "Min instructions: " << min_instructions << std::endl;
+        // std::cout << std::endl;
     }
 
+    total_instructions = calc_min_instructions(full_line, waypoints);
+
     std::cout << "Total instructions: " << total_instructions << std::endl;
-    // 7644 is too low
 
     return 0;
 }
