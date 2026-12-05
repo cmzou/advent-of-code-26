@@ -82,64 +82,6 @@ vector<int> parse_numbers(string &n) {
     return numbers;
 }
 
-int run_button_combos(vector<string> &buttons, int combo_size) {
-    vector<vector<string>> button_combos {};
-    int button_sum = 0;
-    set<int> button_sums = { 0 };
-
-    // Observation 1: if there is no "append" button, the answer always = 0
-    vector<string> append_buttons;
-    for(string s : buttons) {
-        if( 
-            (s[1] != '*') && (s[1] != '/') && 
-            (s.find("->") == string::npos) && (s.find("oct") == string::npos) && (s.find("bksp") == string::npos)
-        ) {
-            append_buttons.push_back(s);
-        }
-    }
-
-    if(append_buttons.size() == 0) {
-        return button_sum;
-    }
-
-    // Observation 2: Each combo must begin with an append
-    for(string append_button : append_buttons) {
-        string display = "0";
-        int append_button_num = parse_numbers(append_button)[0];
-        append(display, append_button_num);
-
-        int i = 0;
-        while(i < combo_size) {
-            for(int j = 0; j < buttons.size(); j++) {
-                string button = buttons[j];
-                if(button.find("->") != string::npos) {
-                    vector<int> from_replace = parse_numbers(button);
-                    push_replace(display, from_replace[0], from_replace[1]);
-                } else if(button[1] == '*') {
-                    multi(display, parse_numbers(button)[0]);
-                } else if(button[1] == '/') {
-                    divide(display, parse_numbers(button)[0]);
-                } else if(button[1] == 'o') {
-                    octal(display);
-                } else if(button[1] == 'b') {
-                    bksp(display);
-                }
-                else {
-                    append(display, parse_numbers(button)[0]);
-                }
-
-                i++;
-            }
-
-        }
-        
-        
-    }
-
-    return button_sum;
-}
-
-
 int sum_set(set<int> &int_set) {
     int tot = 0;
     for(int e : int_set) {
@@ -205,14 +147,24 @@ int main() {
         buttons = split(line, " ");
     }
 
-    // Part one
+    // // Part one
+    // set<int> button_sums;
+
+    // run_button_combos_recursive(display, buttons, 3, button_sums);
+
+    // int tot = sum_set(button_sums);
+
+    // std::cout << "Tot: " << tot << std::endl;
+
+    // Part two
     set<int> button_sums;
 
-    run_button_combos_recursive(display, buttons, 3, button_sums);
+    run_button_combos_recursive(display, buttons, buttons.size(), button_sums);
 
     int tot = sum_set(button_sums);
 
     std::cout << "Tot: " << tot << std::endl;
+
 
     return 0;
 }
