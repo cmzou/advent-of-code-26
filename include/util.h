@@ -31,3 +31,26 @@ template <typename T, typename U>
 void print_pair(pair<T, U> &p) {
     std::cout << "(" << p.first << ", " << p.second << ")" << std::endl;
 }
+
+std::vector<std::string> split(std::string s, const std::string& delimiter) {
+    std::vector<std::string> tokens;
+    size_t pos = 0;
+    std::string token;
+    while ((pos = s.find(delimiter)) != std::string::npos) { // todo what is npos
+        token = s.substr(0, pos);
+        tokens.push_back(token);
+        s.erase(0, pos + delimiter.length());
+    }
+    tokens.push_back(s);
+
+    return tokens;
+}
+
+template <typename T>
+void print_set(set<T> s) {
+    std::cout << "{";
+    for(auto it = s.begin(); it != s.end(); it++) {
+        std::cout << *it << ", ";
+    }
+    std::cout << "}" << std::endl;
+}
