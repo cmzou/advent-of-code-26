@@ -61,10 +61,15 @@ int calc_min_instructions(string &line, string &waypoints) {
 
         bool cont = false;
         for(int i = 0; i < divided_instructions.size() - 1; i++) {
-            if(!is_subset(divided_instructions[i], divided_instructions[i+1])) {
-                // std::cout << "Not a subset: " << divided_instructions[i] << " & " << divided_instructions[i+1] << std::endl;
-                min_instructions += 1;
-                cont = true;
+            for(int j = 0; j < divided_instructions.size(); j++) {
+                if(!is_subset(divided_instructions[i], divided_instructions[j])) {
+                    // std::cout << "Not a subset: " << divided_instructions[i] << " & " << divided_instructions[i+1] << std::endl;
+                    min_instructions += 1;
+                    cont = true;
+                    break;
+                }
+            }
+            if(cont) {
                 break;
             }
         }
