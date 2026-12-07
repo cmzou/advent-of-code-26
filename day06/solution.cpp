@@ -117,7 +117,7 @@ class Graph {
             int grid_dim = sqrt(adj_matrix.size());
             grid_dim = floor(grid_dim / 2);
 
-            pair<int, int> center_cord = make_pair(grid_dim, grid_dim);
+            pair<int, int> center_cord = get_center_coord();
 
             cout << "center_cord: ";
             print_pair(center_cord);
@@ -129,6 +129,13 @@ class Graph {
             }
 
             return "Error";
+        }
+
+        pair<int, int> get_center_coord() {
+            int grid_dim = sqrt(adj_matrix.size());
+            grid_dim = floor(grid_dim / 2);
+
+            return make_pair(grid_dim, grid_dim)
         }
 
         string reverse_idx(int idx) {
@@ -172,9 +179,6 @@ class Graph {
             int curr;
             int next_node = top_left;
             while(true) {
-                // print_map(id_to_coord);
-                // cout << "Visited: ";
-                // print_set(visited);
                 curr = next_node;
 
                 if(col == 0) { // beginning of new row
@@ -189,9 +193,6 @@ class Graph {
 
                     auto neighbors = get_neighbor_idx(curr);
 
-                    cout << "Neighbors of " << reverse_idx(curr) << " idx: " << curr << ": ";
-                    print_1d_vector(neighbors);
-
                     // Pick a neighbor and set (0,1)
                     // The other one will later be set to (1,0)
                     next_node = neighbors[0];
@@ -199,7 +200,6 @@ class Graph {
                 }
 
                 if(col == grid_size - 1) { // end of row
-                    cout << "End of row: " << reverse_idx(curr) << endl;
                     id_to_coord[reverse_idx(curr)] = make_pair(row, col);
                     col = 0;
                     row++;
@@ -210,14 +210,6 @@ class Graph {
                     // Find the beginning of the next row
                     // It is the only unvisited neighbor of the first node in this row
                     vector<int> first_neighbors = get_neighbor_idx(row_start_idx);
-
-                    cout << "first_neighbors of " << reverse_idx(row_start_idx) << " idx: " << row_start_idx;
-                    print_1d_vector(first_neighbors);
-                    cout << "[";
-                    for(int i = 0; i < first_neighbors.size(); i++) {
-                        cout << reverse_idx(first_neighbors[i]) << ", ";
-                    }
-                    cout << "]" << endl;
 
                     for(int n: first_neighbors) {
                         if(visited.find(n) == visited.end()) {
@@ -230,30 +222,19 @@ class Graph {
                 }
 
                 auto neighbors = get_neighbor_idx(curr);
-                
-                // cout << "Neighbors of " << reverse_idx(curr) << " idx: " << curr;
-                // print_1d_vector(neighbors);
-                // cout << "[";
-                // for(int i = 0; i < neighbors.size(); i++) {
-                //     cout << reverse_idx(neighbors[i]) << ", ";
-                // }
-                // cout << "]" << endl;
-                
+                                
                 for(int i = 0; i < neighbors.size(); i++) {
-                    cout << "Examining neighbor: " << reverse_idx(neighbors[i]) << endl;
                     if(visited.find(neighbors[i]) != visited.end()) {
                         cout << "visited" << endl;
                         continue;
                     }
                     if(has_one_visited_neighbors(neighbors[i], visited)) { // same row
-                        cout << "next_node of same row: " << reverse_idx(neighbors[i]) << endl;
                         next_node = neighbors[i];
                         break;
                     }
                     if(row == 0) {
                         cout << "row=0" << endl;
                         if((get_degree(neighbors[i]) != 4)) {
-                            cout << "row=0 setting next_node as " << reverse_idx(neighbors[i]) << endl;
                             next_node = neighbors[i];
                             break;
                         }
@@ -265,12 +246,35 @@ class Graph {
             }
         }
 
+        pair<int, int> get_dist_to_coord(pair<int, int> coord1, pair<int, int> coord2) {
+            pair<int, int> dist;
+
+            dist.first = coord2.first - coord1.first;
+            dist.second = coord2.second - coord1.second;
+            return dist;
+        }
+
+        void reorient(map<string, pair<int, int>> new_coord) {
+            auto center_coord = get_center_coord();
+
+            // Idea: get xy moves to center
+            // get all eligible new center coords for each of the 3
+            // the new center coord is the intersection
+            // From there, you understand which rotation, reflection matrix to use
+            // and the translation amount naturally is calculated
+            // Then move from center to new ID
+            for(auto p : new_coord) {
+                pair<int, int> xy_dist = get_dist_to_coord(id_to_coord[p.first], center_coord);
+
+            }
+        }
+
 };
 
 int main() {
     Graph G {};
 
-    string input_fname = "./data/final.txt";
+    string input_fname = "./data/test1.txt";
 
     std::ifstream f(input_fname);
     string line;
@@ -289,6 +293,15 @@ int main() {
     string center_id = G.get_center();
 
     std::cout << "center_id: " << center_id << endl;
+
+    // Part two
+    map<string, pair<int, int>> new_cord = {
+        {"A", make_pair(11,20)},
+        {"B", make_pair(10,22)},
+        {"C", make_pair(12,20)}
+    };
+
+    G.reorient(new_cord);
 
     return 0;
 }
