@@ -25,12 +25,11 @@ unsigned long long int calc_prev_index(unsigned long long int iter_num, unsigned
 
 // Return which iteration the given index is from
 unsigned long long int calc_iteration_num(unsigned long long int index, unsigned long long int offset) {
-    return floor(calc_quad_root(1, 1, (offset-index)*2)) + 1;
+    return floor(calc_quad_root(1, 1, (offset-index)*2)) + 1; // inverse 1 + 2 + 3 + ...
 }
 
 unsigned long long int calc_iter_offset(unsigned long long int index, unsigned long long int iter_num, unsigned long long int offset) {
     unsigned long long int i_start_iter = (iter_num*(iter_num+1)) / 2 + offset - iter_num; // = 1 + 2 + 3 + ... iter_num
-    cout << "i_start_iter: " << i_start_iter << endl;
     return index - i_start_iter;
 }
 
@@ -82,9 +81,7 @@ int main() {
 
     string password = build_password(seed, start+length);
 
-    cout << "full password: " << password << endl;
-
-    cout << "password: ";
+    cout << "part one password: ";
     for(int i = start-1; i < start + length-1; i++) {
         cout << password[i];
     }
@@ -98,32 +95,23 @@ int main() {
         unsigned long long int start_index = start + i - 1 + 100000000000000;
 
         while(start_index > (start-1)) {
-            std::cout << "curr start_index:\t " << start_index << endl;
             unsigned long long int iter_num = calc_iteration_num(start_index, seed.size());
             unsigned long long int j = calc_iter_offset(start_index, iter_num, seed.size());
 
             start_index = calc_prev_index(iter_num, j);
-
-            std::cout << "new start_index:\t " << start_index << endl;
-            std::cout << "iter_num:\t " << iter_num << endl;
-            std::cout << "j:\t\t " << j << endl;
         }
 
         new_password.push_back(password[start_index]);
     }
 
-    // cout << "part two password: ";
-    // print_1d_vector(new_password);
+    cout << "part two password: ";
 
     vector<char> v = new_password;
 
-    std::cout << "[";
     for(auto it = v.begin(); it != v.end(); it++) {
         std::cout << *it;
     }
-    std::cout << "]" << std::endl;
-
-
+    std::cout << std::endl;
 
     return 0;
 }
