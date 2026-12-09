@@ -1,6 +1,9 @@
 #pragma once
 
 #include <vector>
+#include <set>
+#include <iostream>
+#include <map>
 
 using namespace std;
 
@@ -36,7 +39,7 @@ std::vector<std::string> split(std::string s, const std::string& delimiter) {
     std::vector<std::string> tokens;
     size_t pos = 0;
     std::string token;
-    while ((pos = s.find(delimiter)) != std::string::npos) { // todo what is npos
+    while ((pos = s.find(delimiter)) != std::string::npos) {
         token = s.substr(0, pos);
         tokens.push_back(token);
         s.erase(0, pos + delimiter.length());
@@ -53,4 +56,20 @@ void print_set(set<T> s) {
         std::cout << *it << ", ";
     }
     std::cout << "}" << std::endl;
+}
+
+template <typename T, typename U>
+void print_map(map<T, U> &m) {
+    for(auto it = m.begin(); it != m.end(); it++) {
+        std::cout << "Key: " << it->first << " Value: " << it->second << std::endl;
+    }
+    std::cout << std::endl;
+}
+
+template <typename T>
+void print_map(map<T, pair<int, int>> &m) {
+    for(auto it = m.begin(); it != m.end(); it++) {
+        std::cout << "Key: " << it->first << " Value: " << "(" << it->second.first << ", " << it->second.second << ")" << std::endl;
+    }
+    std::cout << std::endl;
 }
