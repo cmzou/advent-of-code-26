@@ -38,12 +38,45 @@ pair<int, int> calc_between(pair<int, int> p1, pair<int, int> p2) {
     return make_pair(btwn1, btwn2);
 }
 
+// If your coord is known, and one of your between coords is known,
+// you can calculate the third coordinate
+void calc_between(string location, unordered_map<string, Node> &node_map) {
+    auto n = node_map[location];
+    auto n_coord = n.coord;
+
+    for(auto t : n.travels) {
+        if(t.method == "BTWN") {
+            auto btwn1 = t.to[0];
+            auto btwn2 = t.to[1];
+
+            pair<int, int> known_coord;
+            string unknown_n;
+            if(node_map[btwn1].is_coord_defined && node_map[btwn2].is_coord_defined) {
+                continue;
+            }
+            if(node_map[btwn1].is_coord_defined) {
+                known_coord = node_map[btwn1].coord;
+                unknown_n = btwn2;
+            } else if(node_map[btwn2].is_coord_defined) {
+                known_coord = node_map[btwn2].coord;
+                unknown_n = btwn1;
+            } else {
+                continue;
+            }
+
+            node_map[unknown_n].coord = make_pair(n_coord.first*2 - known_coord.first, n_coord.second*2 - known_coord.second);
+            node_map[unknown_n].is_coord_defined = true;
+        }
+    }
+}
+
 pair<int, int> get_coord(string location, unordered_map<string, Node> &node_map) {
     // cout << "get_cord location: " << location << endl;
     auto n = node_map[location];
 
     if(n.is_coord_defined) {
         // cout << "coord defined" << endl;
+        // calc_between(location, node_map);
         return n.coord;
     }
     if(n.travels.size() == 0) {
@@ -73,6 +106,9 @@ pair<int, int> get_coord(string location, unordered_map<string, Node> &node_map)
             // cout << "BTWN traveling to: " << t.to[0] << ", " << t.to[1] << endl;
             pair<int, int> t1_coord;
             pair<int, int> t2_coord;
+            // A is between B and C
+            // implies that B is 2Ax-Cx,2Ay-Cy away from A
+            // (between formula solve for B)
             try {
                 t1_coord = get_coord(t.to[0], node_map);
             } catch (int x) {
@@ -98,7 +134,7 @@ pair<int, int> get_coord(string location, unordered_map<string, Node> &node_map)
 unordered_map<string, Node> node_map;
 
 int main() {
-    string input_fname = "./data/test2.txt";
+    string input_fname = "./data/test3.txt";
 
     std::ifstream f(input_fname);
     string line;
@@ -131,6 +167,17 @@ int main() {
             Travel t {vector<string> { to }, "FROM", from_val};
             line_node.travels.push_back(t);
 
+            // FROM is bi-directional
+            Travel t1 {vector<string> { location }, "FROM", make_pair(-1*from_val.first, -1*from_val.second)};
+            if(node_map.find(to) != node_map.end()) {
+                // Already traversed at some point
+                node_map[to].travels.push_back(t1);
+            } else {
+                // First time seeing to node
+                Node to_node {};
+                node_map[to] = to_node;
+                to_node.travels.push_back(t1);
+            }
         } else { // BTWN
             string to1 = line_parts[line_parts.size() - 1];
             string to2 = line_parts[line_parts.size() - 3];
@@ -172,7 +219,12 @@ int main() {
 
     // cout << endl;
 
-    auto shovel_coord = get_coord("SHOVEL", node_map);
+    auto b_coord = get_coord("b", node_map);
+    cout << "b_coord: ";
+    print_pair(b_coord);
+
+
+    // auto shovel_coord = get_coord("SHOVEL", node_map);
 
     // cout << endl;
 
@@ -191,8 +243,8 @@ int main() {
     //          << endl;
     // }
 
-    cout << "shovel_coord: ";
-    print_pair(shovel_coord);
+    // cout << "shovel_coord: ";
+    // print_pair(shovel_coord);
 
     // auto WG_coord = get_coord("WG", node_map);
     // cout << "WG_coord: ";
@@ -209,9 +261,9 @@ int main() {
     // print_pair(mj_coord);
 
 
-    auto x_coord = get_coord("X", node_map);
-    cout << "x_coord: ";
-    print_pair(x_coord);
+    // auto x_coord = get_coord("X", node_map);
+    // cout << "x_coord: ";
+    // print_pair(x_coord);
 
 
     return 0;
